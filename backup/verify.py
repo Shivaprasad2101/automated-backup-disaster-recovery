@@ -13,13 +13,13 @@ MONGO_URI = os.getenv(
 def verify_backup(backup_file):
     backup_path = Path(backup_file)
 
-    if not backup_path.is_file():
-        print("ERROR: Backup file does not exist.")
-        return False
+   if not backup_path.is_file():
+    print("ERROR: Backup file does not exist.")
+    raise SystemExit(1)
 
-    if backup_path.stat().st_size == 0:
-        print("ERROR: Backup file is empty.")
-        return False
+   if backup_path.stat().st_size == 0:
+    print("ERROR: Backup file is empty.")
+    raise SystemExit(1)
 
     command = [
         "mongorestore",
