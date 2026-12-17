@@ -1,0 +1,124 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Task Manager</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eef2f7;
+            margin: 0;
+            padding: 40px 15px;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px #0002;
+        }
+
+        h1 {
+            text-align: center;
+            color: #243b53;
+        }
+
+        form.add-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+        }
+
+        button {
+            padding: 11px 16px;
+            border: none;
+            border-radius: 6px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+        }
+
+        .task {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-top: 12px;
+            background: #f1f5f9;
+            border-radius: 6px;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        .status {
+            text-align: center;
+            color: #15803d;
+            margin-top: 20px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Automated Backup & Recovery</h1>
+
+    <p style="text-align:center">
+        MongoDB Task Manager
+    </p>
+
+    <form class="add-form" action="/add" method="POST">
+        <input
+            type="text"
+            name="task"
+            placeholder="Enter a new task"
+            required
+        >
+
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h3>My Tasks</h3>
+
+    {% for task in tasks %}
+
+    <div class="task">
+
+        <span>{{ task.task }}</span>
+
+        <form action="/delete/{{ task._id }}" method="POST">
+            <button class="delete" type="submit">
+                Delete
+            </button>
+        </form>
+
+    </div>
+
+    {% else %}
+
+    <p>No tasks available. Add your first task!</p>
+
+    {% endfor %}
+
+    <p class="status">
+        MongoDB Connected | Application Running
+    </p>
+
+</div>
+
+</body>
+</html>
