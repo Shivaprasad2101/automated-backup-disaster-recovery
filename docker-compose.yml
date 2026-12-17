@@ -1,0 +1,13 @@
+
+services:
+  web:
+    build: .
+    container_name: backup-recovery-app
+    ports:
+      - "5000:5000"
+    environment:
+      MONGO_URI: mongodb://host.docker.internal:27017/
+      DATABASE_NAME: taskdb
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
