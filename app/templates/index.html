@@ -1,124 +1,249 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Task Manager</title>
+
+    <title>Automated Backup and Disaster Recovery</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
-            background: #eef2f7;
+            background: #f3f4f6;
             margin: 0;
-            padding: 40px 15px;
+            padding: 30px 15px;
+            color: #1f2937;
         }
 
         .container {
-            max-width: 600px;
+            max-width: 750px;
             margin: auto;
             background: white;
             padding: 30px;
             border-radius: 12px;
-            box-shadow: 0 4px 15px #0002;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
         }
 
         h1 {
             text-align: center;
-            color: #243b53;
+            color: #1d4ed8;
+            margin-bottom: 10px;
         }
 
-        form.add-form {
-            display: flex;
-            gap: 10px;
-        }
-
-        input {
-            flex: 1;
-            padding: 12px;
-            border: 1px solid #ccc;
-            border-radius: 6px;
-        }
-
-        button {
-            padding: 11px 16px;
-            border: none;
-            border-radius: 6px;
-            background: #2563eb;
-            color: white;
-            cursor: pointer;
-        }
-
-        .task {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 12px;
-            margin-top: 12px;
-            background: #f1f5f9;
-            border-radius: 6px;
-        }
-
-        .delete {
-            background: #dc2626;
+        .subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 25px;
         }
 
         .status {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 12px;
+            border-radius: 6px;
             text-align: center;
-            color: #15803d;
-            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+
+        .recovery-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+            padding: 18px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .recovery-success h3 {
+            margin-top: 0;
+        }
+
+        .task-form {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .task-form input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            border-radius: 6px;
+            padding: 11px 16px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .add-button {
+            background: #2563eb;
+            color: white;
+        }
+
+        .add-button:hover {
+            background: #1d4ed8;
+        }
+
+        .delete-button {
+            background: #dc2626;
+            color: white;
+        }
+
+        .delete-button:hover {
+            background: #b91c1c;
+        }
+
+        h2 {
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .task-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+        }
+
+        .task-name {
+            overflow-wrap: anywhere;
+        }
+
+        .empty-message {
+            text-align: center;
+            color: #6b7280;
+            padding: 20px;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            color: #6b7280;
+            font-size: 13px;
+        }
+
+        @media (max-width: 500px) {
+            .task-form {
+                flex-direction: column;
+            }
+
+            .task-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
         }
     </style>
 </head>
 
 <body>
 
-<div class="container">
+    <div class="container">
 
-    <h1>Automated Backup & Recovery</h1>
+        <h1>Automated Backup & Disaster Recovery</h1>
 
-    <p style="text-align:center">
-        MongoDB Task Manager
-    </p>
+        <p class="subtitle">
+            DevOps Project - Flask, MongoDB, Docker and Jenkins
+        </p>
 
-    <form class="add-form" action="/add" method="POST">
-        <input
-            type="text"
-            name="task"
-            placeholder="Enter a new task"
-            required
-        >
+        <div class="status">
+            Application Status: Running
+        </div>
 
-        <button type="submit">Add Task</button>
-    </form>
+        {% if recovered %}
+        <div class="recovery-success">
+            <h3>Automatic Disaster Recovery Successful!</h3>
+            <p>
+                Unexpected data loss was detected.
+                Your application automatically restored the tasks
+                from the verified backup.
+            </p>
+            <strong>Your data has been recovered successfully.</strong>
+        </div>
+        {% endif %}
 
-    <h3>My Tasks</h3>
+        <h2>Add a New Task</h2>
 
-    {% for task in tasks %}
+        <form class="task-form" action="{{ url_for('add_task') }}" method="POST">
 
-    <div class="task">
+            <input
+                type="text"
+                name="task"
+                placeholder="Enter your task..."
+                required
+            >
 
-        <span>{{ task.task }}</span>
-
-        <form action="/delete/{{ task._id }}" method="POST">
-            <button class="delete" type="submit">
-                Delete
+            <button type="submit" class="add-button">
+                Add Task
             </button>
+
         </form>
 
+        <h2>Saved Tasks ({{ tasks|length }})</h2>
+
+        {% if tasks %}
+
+        <ul class="task-list">
+
+            {% for task in tasks %}
+
+            <li class="task-item">
+
+                <span class="task-name">
+                    {{ task.task }}
+                </span>
+
+                <form
+                    action="{{ url_for('delete_task', task_id=task._id) }}"
+                    method="POST"
+                    onsubmit="return confirm('Are you sure you want to delete this task?');"
+                >
+
+                    <button type="submit" class="delete-button">
+                        Delete
+                    </button>
+
+                </form>
+
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        {% else %}
+
+        <p class="empty-message">
+            No tasks available. Add a new task to get started.
+        </p>
+
+        {% endif %}
+
+        <div class="footer">
+            <p>Automated Backup and Disaster Recovery System</p>
+            <p>Powered by Flask and MongoDB</p>
+        </div>
+
     </div>
-
-    {% else %}
-
-    <p>No tasks available. Add your first task!</p>
-
-    {% endfor %}
-
-    <p class="status">
-        MongoDB Connected | Application Running
-    </p>
-
-</div>
 
 </body>
 </html>

@@ -34,8 +34,11 @@ def create_backup():
     try:
         subprocess.run(command, check=True)
 
-        if not backup_file.exists() or backup_file.stat().st_size == 0:
-            raise RuntimeError("Backup archive is missing or empty")
+        if not backup_file.exists():
+            raise RuntimeError("Backup archive is missing")
+
+        if backup_file.stat().st_size == 0:
+            raise RuntimeError("Backup archive is empty")
 
         print("Backup created successfully!")
         print(f"Backup location: {backup_file}")
@@ -44,11 +47,15 @@ def create_backup():
 
     except FileNotFoundError:
         print("ERROR: mongodump is not installed or not in PATH.")
+        raise SystemExit(1)
 
     except subprocess.CalledProcessError as error:
         print(f"Backup failed: {error}")
+        raise SystemExit(1)
 
-    return None
+    except RuntimeError as error:
+        print(f"ERROR: {error}")
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

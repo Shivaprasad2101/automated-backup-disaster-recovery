@@ -10,9 +10,19 @@ pipeline {
             }
         }
 
+        stage('Check Environment') {
+            steps {
+                bat 'python --version'
+                bat 'docker --version'
+                bat 'mongodump --version'
+                bat 'mongorestore --version'
+            }
+        }
+
         stage('Install Dependencies') {
             steps {
                 bat 'python -m pip install -r requirements.txt'
+                bat 'python -m pip install pytest beautifulsoup4'
             }
         }
 
@@ -37,7 +47,7 @@ pipeline {
         stage('Health Check') {
             steps {
                 bat '''
-                powershell -NoProfile -Command "$r = Invoke-WebRequest -UseBasicParsing http://localhost:5000/health; if ($r.StatusCode -ne 200) { exit 1 }"
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$ok = $false; for ($i=1; $i -le 12; $i++) { try { $r = Invoke-WebRequest -UseBasicParsing http://localhost:5000/health -TimeoutSec 5; if ($r.StatusCode -eq 200) { $ok = $true; break } } catch { Start-Sleep -Seconds 5 } }; if (-not $ok) { Write-Error 'Application health check failed'; exit 1 }; Write-Host 'Application is healthy'"
                 '''
             }
         }
@@ -51,7 +61,7 @@ pipeline {
         stage('Verify MongoDB Backup') {
             steps {
                 bat '''
-                powershell -NoProfile -Command "$f = Get-ChildItem backups -Filter *.archive.gz | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $f) { Write-Error 'Backup not found'; exit 1 }; python -m backup.verify --file $f.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$f = Get-ChildItem backups -Filter *.archive.gz | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $f) { Write-Error 'Backup not found'; exit 1 }; Write-Host ('Verifying backup: ' + $f.FullName); python -m backup.verify $f.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
                 '''
             }
         }
@@ -59,11 +69,11 @@ pipeline {
 
     post {
         success {
-            echo 'SUCCESS: Application deployed and backup verified!'
+            echo 'SUCCESS: Tests passed, Docker application deployed, and MongoDB backup verified!'
         }
 
         failure {
-            echo 'FAILURE: Check the Console Output for errors.'
+            echo 'FAILURE: Check the Jenkins Console Output for errors.'
         }
 
         always {

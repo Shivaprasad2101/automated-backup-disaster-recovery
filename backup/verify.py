@@ -15,11 +15,11 @@ def verify_backup(backup_file):
 
     if not backup_path.is_file():
         print("ERROR: Backup file does not exist.")
-        return False
+        raise SystemExit(1)
 
     if backup_path.stat().st_size == 0:
         print("ERROR: Backup file is empty.")
-        return False
+        raise SystemExit(1)
 
     command = [
         "mongorestore",
@@ -40,11 +40,11 @@ def verify_backup(backup_file):
 
     except FileNotFoundError:
         print("ERROR: mongorestore is not installed or not in PATH.")
+        return False
 
     except subprocess.CalledProcessError as error:
         print(f"Backup verification failed: {error}")
-
-    return False
+        return False
 
 
 if __name__ == "__main__":
