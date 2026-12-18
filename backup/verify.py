@@ -32,9 +32,7 @@ def verify_backup(backup_file):
 
     try:
         print("Verifying MongoDB backup...")
-
         subprocess.run(command, check=True)
-
         print("Backup verification successful!")
         return True
 
@@ -49,10 +47,7 @@ def verify_backup(backup_file):
 
 if __name__ == "__main__":
     if len(sys.argv) != 2:
-        print(
-            "Usage: python -m backup.verify "
-            "backups/backup-file.archive.gz"
-        )
+        print("Usage: python -m backup.verify backups/backup-file.archive.gz")
         sys.exit(1)
 
     success = verify_backup(sys.argv[1])

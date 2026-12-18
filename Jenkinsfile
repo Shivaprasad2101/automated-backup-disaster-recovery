@@ -1,6 +1,11 @@
 pipeline {
     agent any
 
+    environment {
+        PYTHON = 'C:\\Users\\Narasimha Swamy\\AppData\\Local\\Programs\\Python\\Python313\\python.exe'
+        DOCKER_COMPOSE = 'C:\\Users\\Narasimha Swamy\\.docker\\cli-plugins\\docker-compose.exe'
+    }
+
     stages {
 
         stage('Checkout') {
@@ -12,7 +17,7 @@ pipeline {
 
         stage('Check Environment') {
             steps {
-                bat 'python --version'
+                bat '"%PYTHON%" --version'
                 bat 'docker --version'
                 bat 'mongodump --version'
                 bat 'mongorestore --version'
@@ -21,26 +26,26 @@ pipeline {
 
         stage('Install Dependencies') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
-                bat 'python -m pip install pytest beautifulsoup4'
+                bat '"%PYTHON%" -m pip install -r requirements.txt'
+                bat '"%PYTHON%" -m pip install pytest beautifulsoup4'
             }
         }
 
         stage('Run Automated Tests') {
             steps {
-                bat 'python -m pytest -v'
+                bat '"%PYTHON%" -m pytest -v'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                bat 'docker compose build'
+                bat '"%DOCKER_COMPOSE%" build'
             }
         }
 
         stage('Deploy Application') {
             steps {
-                bat 'docker compose up -d'
+                bat '"%DOCKER_COMPOSE%" up -d'
             }
         }
 
@@ -54,14 +59,14 @@ pipeline {
 
         stage('Create MongoDB Backup') {
             steps {
-                bat 'python -m backup.backup'
+                bat '"%PYTHON%" -m backup.backup'
             }
         }
 
         stage('Verify MongoDB Backup') {
             steps {
                 bat '''
-                powershell -NoProfile -ExecutionPolicy Bypass -Command "$f = Get-ChildItem backups -Filter *.archive.gz | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $f) { Write-Error 'Backup not found'; exit 1 }; Write-Host ('Verifying backup: ' + $f.FullName); python -m backup.verify $f.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
+                powershell -NoProfile -ExecutionPolicy Bypass -Command "$f = Get-ChildItem backups -Filter *.archive.gz | Sort-Object LastWriteTime -Descending | Select-Object -First 1; if (-not $f) { Write-Error 'Backup not found'; exit 1 }; Write-Host ('Verifying backup: ' + $f.FullName); & $env:PYTHON -m backup.verify $f.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }"
                 '''
             }
         }
